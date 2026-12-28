@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Vehicle Management System — OOP Inheritance & Packages</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for sleek UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    /* Smooth animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .console-line {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast / Notification Container (Never using alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Responsive Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight leading-none">SmartFleet OS</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">v2.4 · OOP Edition</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Navigation</div>
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="fleet" onclick="switchTab('fleet')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="car-front" class="w-4 h-4"></i>
+          <span>Fleet Manager</span>
+          <span id="sidebar-fleet-count" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">8</span>
+        </button>
+        <button data-tab="add-vehicle" onclick="switchTab('add-vehicle')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Add Vehicle</span>
+        </button>
+        <button data-tab="architecture" onclick="switchTab('architecture')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="git-fork" class="w-4 h-4"></i>
+          <span>OOP Architecture</span>
+        </button>
+        <button data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          <span>Maintenance & Telemetry</span>
+        </button>
+
+        <div class="px-3 pt-6 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Packages</div>
+        <div class="space-y-1 px-2">
+          <div onclick="filterByPackageFromNav('vehicles.electric')" class="cursor-pointer flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> vehicles.electric
+          </div>
+          <div onclick="filterByPackageFromNav('vehicles.combustion')" class="cursor-pointer flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-mono text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> vehicles.combustion
+          </div>
+          <div onclick="filterByPackageFromNav('vehicles.hybrid')" class="cursor-pointer flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-mono text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 transition">
+            <span class="w-2 h-2 rounded-full bg-cyan-500"></span> vehicles.hybrid
+          </div>
+          <div onclick="switchTab('architecture')" class="cursor-pointer flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-mono text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> vehicles.core
+          </div>
+        </div>
+      </nav>
+
+      <!-- Theme Toggle & Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition">
+          <span class="flex items-center gap-2">
+            <i id="theme-icon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+            <span id="theme-label">Light Mode</span>
+          </span>
+          <span class="font-mono text-[10px] text-slate-500">UI</span>
+        </button>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
+          <span>Active Runtime</span>
+          <span class="flex items-center gap-1.5 text-emerald-500 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Header -->
+      <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between shrink-0 z-30">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-base lg:text-lg font-bold tracking-tight">Fleet Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Overview of inherited vehicle instances & live telemetry</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="toggleConsolePanel()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition border border-slate-200 dark:border-slate-700">
+            <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span class="hidden sm:inline">Method Console</span>
+            <span id="console-badge" class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center font-mono">0</span>
+          </button>
+          <button onclick="switchTab('add-vehicle')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/30 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Vehicle</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport -->
+      <main class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6 pb-24">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="space-y-6 animate-fade-in">
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Vehicles</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpi-total" class="text-2xl font-bold font-mono">0</div>
+              <p class="text-[11px] text-slate-500 mt-1">Across 3 child packages</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Active / On-Road</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpi-active" class="text-2xl font-bold font-mono text-emerald-500">0</div>
+              <p class="text-[11px] text-slate-500 mt-1">Running engines / motors</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Maintenance Due</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpi-maintenance" class="text-2xl font-bold font-mono text-rose-500">0</div>
+              <p class="text-[11px] text-slate-500 mt-1">Scheduled service queue</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Avg Fuel / Battery</span>
+                <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center"><i data-lucide="battery-charging" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpi-energy" class="text-2xl font-bold font-mono">0%</div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+                <div id="kpi-energy-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">CO₂ Emissions Saved</span>
+                <div class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-500 flex items-center justify-center"><i data-lucide="leaf" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpi-emissions" class="text-2xl font-bold font-mono text-teal-500">0 kg</div>
+              <p class="text-[11px] text-slate-500 mt-1">EV & Hybrid offset</p>
+            </div>
+          </div>
+
+          <!-- Package Breakdown & Quick Action Banner -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="font-bold text-sm">Fleet Composition by Package</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Polymorphic instances extending <code class="font-mono text-indigo-500">vehicles.core.Vehicle</code></p>
+                </div>
+                <button onclick="switchTab('fleet')" class="text-xs font-semibold text-indigo-500 hover:text-indigo-400 flex items-center gap-1">
+                  Manage All <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div id="package-breakdown-bars" class="space-y-4">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between relative overflow-hidden">
+              <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+              <div class="relative z-10">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-mono mb-4">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> OOP Showcase
+                </div>
+                <h3 class="text-lg font-bold leading-snug mb-2">Explore Inheritance & Package Architecture</h3>
+                <p class="text-xs text-indigo-100 leading-relaxed mb-5">
+                  Inspect the interactive UML class hierarchy, browse Java/ES6 package definitions, and execute overridden methods directly on live fleet objects.
+                </p>
+              </div>
+              <div class="relative z-10 flex gap-2">
+                <button onclick="switchTab('architecture')" class="flex-1 py-2.5 px-3 rounded-xl bg-white text-indigo-700 font-semibold text-xs hover:bg-indigo-50 transition text-center">
+                  View UML & Code
+                </button>
+                <button onclick="switchTab('add-vehicle')" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition">
+                  Instantiate
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Fleet Snapshots -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-sm">Active Fleet Telemetry Snapshot</h3>
+              <span class="text-xs text-slate-500 font-mono">Click any vehicle to invoke methods</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                    <th class="px-6 py-3 font-semibold">ID & Model</th>
+                    <th class="px-6 py-3 font-semibold">Package / Class</th>
+                    <th class="px-6 py-3 font-semibold">Status</th>
+                    <th class="px-6 py-3 font-semibold">Energy Level</th>
+                    <th class="px-6 py-3 font-semibold">Est. Range</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-snapshot-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FLEET MANAGER VIEW -->
+        <section id="view-fleet" class="hidden space-y-5 animate-fade-in">
+          <!-- Toolbar -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="fleet-search" type="text" placeholder="Search by ID, brand, model, or class..." oninput="renderFleet()" class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-package" onchange="renderFleet()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium outline-none border border-transparent focus:border-indigo-500">
+                <option value="all">All Packages</option>
+                <option value="vehicles.electric">vehicles.electric</option>
+                <option value="vehicles.combustion">vehicles.combustion</option>
+                <option value="vehicles.hybrid">vehicles.hybrid</option>
+              </select>
+              <select id="filter-status" onchange="renderFleet()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium outline-none border border-transparent focus:border-indigo-500">
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Idle">Idle</option>
+                <option value="Charging">Charging</option>
+                <option value="Maintenance Due">Maintenance Due</option>
+              </select>
+              <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+                <button id="btn-view-grid" onclick="setFleetViewMode('grid')" class="p-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-indigo-500">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-view-table" onclick="setFleetViewMode('table')" class="p-1.5 rounded-lg text-slate-500">
+                  <i data-lucide="list" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid View -->
+          <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Table View -->
+          <div id="fleet-table-wrap" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                    <th class="px-5 py-3 font-semibold">Vehicle ID</th>
+                    <th class="px-5 py-3 font-semibold">Brand / Model</th>
+                    <th class="px-5 py-3 font-semibold">Subclass (Package)</th>
+                    <th class="px-5 py-3 font-semibold">Status</th>
+                    <th class="px-5 py-3 font-semibold">Energy</th>
+                    <th class="px-5 py-3 font-semibold">Mileage</th>
+                    <th class="px-5 py-3 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="fleet-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ADD NEW VEHICLE VIEW -->
+        <section id="view-add-vehicle" class="hidden max-w-3xl mx-auto animate-fade-in">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+              <h3 class="text-base font-bold">Instantiate New Vehicle Subclass</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Select a subclass to dynamically load its inherited <code class="font-mono text-indigo-500">super()</code> fields and specialized attributes.</p>
+            </div>
+            <form id="add-vehicle-form" onsubmit="handleCreateVehicle(event)" class="p-6 space-y-6">
+              <!-- Class Selection -->
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Package & Subclass</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="subclass-selector">
+                  <!-- Radio cards rendered by JS -->
+                </div>
+              </div>
+
+              <!-- Inherited Base Fields (Vehicle) -->
+              <div class="p-4 rounded-xl border border-indigo-500/20 bg-indigo-500/5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <i data-lucide="box" class="w-3.5 h-3.5"></i> Inherited from vehicles.core.Vehicle
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">super(id, brand, model, year, ...)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Vehicle ID *</label>
+                    <input name="id" required placeholder="e.g., EV-109" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Brand *</label>
+                    <input name="brand" required placeholder="e.g., Rivian" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Model *</label>
+                    <input name="model" required placeholder="e.g., R1S Dual-Motor" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Year *</label>
+                    <input name="year" type="number" min="2010" max="2027" value="2026" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Initial Fuel / Battery (%)</label>
+                    <input name="fuelOrBatteryLevel" type="number" min="0" max="100" value="85" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Current Mileage (km)</label>
+                    <input name="mileage" type="number" min="0" value="1200" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 font-mono" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic Subclass-Specific Fields -->
+              <div id="dynamic-subclass-fields" class="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 space-y-4">
+                <!-- Populated dynamically based on selected subclass -->
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="switchTab('fleet')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/30 transition flex items-center gap-2">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Instantiate Object
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. OOP ARCHITECTURE & PACKAGE EXPLORER -->
+        <section id="view-architecture" class="hidden space-y-6 animate-fade-in">
+          <!-- Interactive UML Inheritance Hierarchy Diagram -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">UML Inheritance Hierarchy</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Click any class node to inspect its source code inside the Package Explorer below</p>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500 self-start">extends / @Override</span>
+            </div>
+
+            <div class="min-w-[680px] flex flex-col items-center">
+              <!-- Root Class: Vehicle -->
+              <div onclick="selectCodeFile('vehicles.core/Vehicle.java')" class="cursor-pointer w-72 rounded-xl border-2 border-indigo-500 bg-indigo-500/5 hover:bg-indigo-500/10 transition shadow-md overflow-hidden">
+                <div class="bg-indigo-600 text-white px-3 py-1.5 text-center">
+                  <div class="text-[10px] font-mono opacity-80">&lt;&lt;abstract&gt;&gt; package vehicles.core</div>
+                  <div class="font-bold text-sm font-mono">Vehicle</div>
+                </div>
+                <div class="p-3 text-[11px] font-mono space-y-1 text-slate-700 dark:text-slate-300 border-b border-indigo-500/20">
+                  <div>- id: String</div>
+                  <div>- brand: String, model: String</div>
+                  <div>- year: int, mileage: double</div>
+                  <div>- status: String, fuelOrBatteryLevel: double</div>
+                </div>
+                <div class="p-3 text-[11px] font-mono space-y-1 text-indigo-600 dark:text-indigo-400">
+                  <div>+ start(): void</div>
+                  <div>+ stop(): void</div>
+                  <div>+ calculateRange(): double</div>
+                  <div>+ getTelemetry(): String</div>
+                </div>
+              </div>
+
+              <!-- Connecting Lines -->
+              <div class="w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+              <div class="w-[82%] h-px bg-slate-300 dark:bg-slate-700 relative">
+                <div class="absolute left-0 top-0 w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div class="absolute left-[25%] top-0 w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div class="absolute left-[50%] top-0 w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div class="absolute left-[75%] top-0 w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div class="absolute right-0 top-0 w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+              </div>
+              <div class="h-6"></div>
+
+              <!-- Child Classes Row -->
+              <div class="grid grid-cols-5 gap-3 w-full">
+                <!-- ElectricCar -->
+                <div onclick="selectCodeFile('vehicles.electric/ElectricCar.java')" class="cursor-pointer rounded-xl border border-emerald-500/60 bg-emerald-500/5 hover:bg-emerald-500/10 transition overflow-hidden">
+                  <div class="bg-emerald-600 text-white px-2 py-1.5 text-center">
+                    <div class="text-[9px] font-mono opacity-80">vehicles.electric</div>
+                    <div class="font-bold text-xs font-mono">ElectricCar</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono space-y-0.5 text-slate-600 dark:text-slate-300 border-b border-emerald-500/20">
+                    <div>- batteryCapacityKwh</div>
+                    <div>- chargeRate</div>
+                    <div>- regenerativeBraking</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                    <div>+ charge(pct)</div>
+                    <div>@calculateRange()</div>
+                  </div>
+                </div>
+
+                <!-- ElectricScooter -->
+                <div onclick="selectCodeFile('vehicles.electric/ElectricScooter.java')" class="cursor-pointer rounded-xl border border-emerald-500/60 bg-emerald-500/5 hover:bg-emerald-500/10 transition overflow-hidden">
+                  <div class="bg-emerald-600 text-white px-2 py-1.5 text-center">
+                    <div class="text-[9px] font-mono opacity-80">vehicles.electric</div>
+                    <div class="font-bold text-xs font-mono">ElectricScooter</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono space-y-0.5 text-slate-600 dark:text-slate-300 border-b border-emerald-500/20">
+                    <div>- maxSpeed</div>
+                    <div>- foldable: boolean</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                    <div>+ toggleFold()</div>
+                    <div>@calculateRange()</div>
+                  </div>
+                </div>
+
+                <!-- Sedan -->
+                <div onclick="selectCodeFile('vehicles.combustion/Sedan.java')" class="cursor-pointer rounded-xl border border-amber-500/60 bg-amber-500/5 hover:bg-amber-500/10 transition overflow-hidden">
+                  <div class="bg-amber-600 text-white px-2 py-1.5 text-center">
+                    <div class="text-[9px] font-mono opacity-80">vehicles.combustion</div>
+                    <div class="font-bold text-xs font-mono">Sedan</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono space-y-0.5 text-slate-600 dark:text-slate-300 border-b border-amber-500/20">
+                    <div>- fuelTankLiters</div>
+                    <div>- mpg: double</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                    <div>+ refuel(liters)</div>
+                    <div>@calculateRange()</div>
+                  </div>
+                </div>
+
+                <!-- CargoTruck -->
+                <div onclick="selectCodeFile('vehicles.combustion/CargoTruck.java')" class="cursor-pointer rounded-xl border border-amber-500/60 bg-amber-500/5 hover:bg-amber-500/10 transition overflow-hidden">
+                  <div class="bg-amber-600 text-white px-2 py-1.5 text-center">
+                    <div class="text-[9px] font-mono opacity-80">vehicles.combustion</div>
+                    <div class="font-bold text-xs font-mono">CargoTruck</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono space-y-0.5 text-slate-600 dark:text-slate-300 border-b border-amber-500/20">
+                    <div>- payloadTons</div>
+                    <div>- axles: int</div>
+                    <div>- currentLoadTons</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                    <div>+ loadCargo(tons)</div>
+                    <div>@calculateRange()</div>
+                  </div>
+                </div>
+
+                <!-- HybridSUV -->
+                <div onclick="selectCodeFile('vehicles.hybrid/HybridSUV.java')" class="cursor-pointer rounded-xl border border-cyan-500/60 bg-cyan-500/5 hover:bg-cyan-500/10 transition overflow-hidden">
+                  <div class="bg-cyan-600 text-white px-2 py-1.5 text-center">
+                    <div class="text-[9px] font-mono opacity-80">vehicles.hybrid</div>
+                    <div class="font-bold text-xs font-mono">HybridSUV</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono space-y-0.5 text-slate-600 dark:text-slate-300 border-b border-cyan-500/20">
+                    <div>- electricRangeKm</div>
+                    <div>- fuelTankLiters</div>
+                    <div>- driveMode: String</div>
+                  </div>
+                  <div class="p-2 text-[10px] font-mono text-cyan-600 dark:text-cyan-400">
+                    <div>+ switchDriveMode()</div>
+                    <div>@calculateRange()</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Package Tree & Code Preview -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Tree Explorer -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 px-2 mb-3">
+                <i data-lucide="folder-tree" class="w-4 h-4"></i> Package Explorer
+              </div>
+              <div id="package-tree" class="space-y-1 text-xs font-mono">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Syntax-Highlighted Code Viewer -->
+            <div class="lg:col-span-8 bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 shadow-lg overflow-hidden flex flex-col">
+              <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span id="code-viewer-filename" class="ml-2 text-xs font-mono text-slate-400">vehicles.core/Vehicle.java</span>
+                </div>
+                <button onclick="copyActiveCode()" class="text-[11px] font-mono text-slate-400 hover:text-white flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 transition">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                </button>
+              </div>
+              <pre id="code-viewer-content" class="p-5 text-xs font-mono leading-relaxed overflow-x-auto flex-1"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MAINTENANCE & TELEMETRY VIEW -->
+        <section id="view-maintenance" class="hidden space-y-6 animate-fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Maintenance Queue -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-sm">Maintenance Queue</h3>
+                  <p class="text-xs text-slate-500">Vehicles flagged for service or diagnostics</p>
+                </div>
+                <span id="maint-queue-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-rose-500/10 text-rose-500">0 Due</span>
+              </div>
+              <div id="maintenance-list" class="p-4 space-y-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Live Polymorphic Telemetry Dump -->
+            <div class="bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-sm">Polymorphic <code class="text-cyan-400 font-mono">getTelemetry()</code> Stream</h3>
+                  <p class="text-xs text-slate-400">Live output from every instantiated subclass</p>
+                </div>
+                <button onclick="renderMaintenanceView()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 transition">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh
+                </button>
+              </div>
+              <div id="telemetry-stream" class="p-4 space-y-2 font-mono text-[11px] max-h-96 overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Vehicle Detail Modal -->
+  <div id="vehicle-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in max-h-[90vh] flex flex-col">
+      <!-- Modal Header -->
+      <div id="modal-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/40">
+        <!-- Populated by JS -->
+      </div>
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Populated by JS -->
+      </div>
+      <!-- Modal Footer / Method Invokers -->
+      <div id="modal-actions" class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex flex-wrap gap-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating / Docked Activity & Method Execution Console -->
+  <div id="console-panel" class="fixed bottom-4 right-4 left-4 lg:left-auto lg:w-[560px] z-40 bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden transition-all duration-300 hidden">
+    <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-semibold text-slate-200">JVM Method Execution Console</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="clearConsole()" class="text-[11px] font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded hover:bg-slate-800 transition">Clear</button>
+        <button onclick="toggleConsolePanel()" class="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition">
+          <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+    <div id="console-logs" class="p-3 h-48 overflow-y-auto font-mono text-[11px] space-y-1.5 leading-relaxed">
+      <div class="text-slate-500">// System initialized. Click any vehicle action to log live method invocations...</div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       JAVASCRIPT: OOP Class Hierarchy, Packages, State & UI Logic
+  ================================================================= -->
+  <script>
+    /* ----------------------------------------------------------------
+       1. SIMULATED PACKAGES & CLASS INHERITANCE (ES6 Classes mirroring Java)
+    ---------------------------------------------------------------- */
+
+    // package vehicles.core
+    class Vehicle {
+      constructor({ id, brand, model, year, status = 'Idle', mileage = 0, fuelOrBatteryLevel = 100 }) {
+        if (this.constructor === Vehicle) {
+          throw new Error('Abstract class Vehicle cannot be instantiated directly.');
+        }
+        this.id = id;
+        this.brand = brand;
+        this.model = model;
+        this.year = Number(year);
+        this.status = status;
+        this.mileage = Number(mileage);
+        this.fuelOrBatteryLevel = Number(fuelOrBatteryLevel);
+        this.packageName = 'vehicles.core';
+        this.className = 'Vehicle';
+      }
+
+      start() {
+        if (this.status === 'Maintenance Due') {
+          return { ok: false, msg: `${this.id}.start() BLOCKED -> Maintenance required first.` };
+        }
+        this.status = 'Active';
+        return { ok: true, msg: `${this.id}.start() -> Engine/Motor engaged. Status: Active` };
+      }
+
+      stop() {
+        this.status = 'Idle';
+        return { ok: true, msg: `${this.id}.stop() -> Powertrain halted. Status: Idle` };
+      }
+
+      scheduleMaintenance() {
+        this.status = 'Maintenance Due';
+        return { ok: true, msg: `${this.id}.scheduleMaintenance() -> Flagged in service queue.` };
+      }
+
+      completeMaintenance() {
+        this.status = 'Idle';
+        return { ok: true, msg: `${this.id}.completeMaintenance() -> Service cleared. Status: Idle` };
+      }
+
+      runDiagnostics() {
+        const health = this.status === 'Maintenance Due' ? 'WARN (Service Needed)' : 'OPTIMAL (98%)';
+        return { ok: true, msg: `${this.id}.runDiagnostics() -> System Health: ${health}` };
+      }
+
+      calculateRange() {
+        throw new Error('Method calculateRange() must be overridden by subclass.');
+      }
+
+      getTelemetry() {
+        return `[${this.packageName}.${this.className}] ${this.id} | Status: ${this.status} | Energy: ${this.fuelOrBatteryLevel}% | Range: ${this.calculateRange()} km`;
+      }
+
+      getEnergyLabel() {
+        return 'Fuel / Battery';
+      }
+    }
+
+    // package vehicles.electric
+    class ElectricCar extends Vehicle {
+      constructor(props) {
+        super(props);
+        this.packageName = 'vehicles.electric';
+        this.className = 'ElectricCar';
+        this.batteryCapacityKwh = Number(props.batteryCapacityKwh ?? 75);
+        this.chargeRate = Number(props.chargeRate ?? 150);
+        this.regenerativeBraking = props.regenerativeBraking ?? true;
+      }
+
+      calculateRange() {
+        // Avg ~6.2 km per kWh
+        const base = this.batteryCapacityKwh * (this.fuelOrBatteryLevel / 100) * 6.2;
+        return Math.round(this.regenerativeBraking ? base * 1.08 : base);
+      }
+
+      charge(percent = 20) {
+        this.fuelOrBatteryLevel = Math.min(100, this.fuelOrBatteryLevel + percent);
+        this.status = this.fuelOrBatteryLevel < 100 ? 'Charging' : 'Idle';
+        return { ok: true, msg: `${this.id}.charge(${percent}%) -> Battery at ${this.fuelOrBatteryLevel}% (${this.chargeRate}kW DC)` };
+      }
+
+      getEnergyLabel() { return 'Battery'; }
+    }
+
+    class ElectricScooter extends Vehicle {
+      constructor(props) {
+        super(props);
+        this.packageName = 'vehicles.electric';
+        this.className = 'ElectricScooter';
+        this.maxSpeed = Number(props.maxSpeed ?? 32);
+        this.foldable = Boolean(props.foldable ?? true);
+      }
+
+      calculateRange() {
+        return Math.round((this.fuelOrBatteryLevel / 100) * 48);
+      }
+
+      charge(percent = 25) {
+        this.fuelOrBatteryLevel = Math.min(100, this.fuelOrBatteryLevel + percent);
+        this.status = this.fuelOrBatteryLevel < 100 ? 'Charging' : 'Idle';
+        return { ok: true, msg: `${this.id}.charge(${percent}%) -> Scooter battery at ${this.fuelOrBatteryLevel}%` };
+      }
+
+      toggleFold() {
+        if (!this.foldable) return { ok: false, msg: `${this.id}.toggleFold() -> Non-foldable frame.` };
+        return { ok: true, msg: `${this.id}.toggleFold() -> Frame fold latch toggled.` };
+      }
+
+      getEnergyLabel() { return 'Battery'; }
+    }
+
+    // package vehicles.combustion
+    class Sedan extends Vehicle {
+      constructor(props) {
+        super(props);
+        this.packageName = 'vehicles.combustion';
+        this.className = 'Sedan';
+        this.fuelTankLiters = Number(props.fuelTankLiters ?? 55);
+        this.mpg = Number(props.mpg ?? 36);
+      }
+
+      calculateRange() {
+        // 1 gallon = 3.785 L, 1 mile = 1.609 km
+        const kmPerLiter = (this.mpg * 1.609) / 3.785;
+        return Math.round(this.fuelTankLiters * (this.fuelOrBatteryLevel / 100) * kmPerLiter);
+      }
+
+      refuel(percent = 25) {
+        this.fuelOrBatteryLevel = Math.min(100, this.fuelOrBatteryLevel + percent);
+        return { ok: true, msg: `${this.id}.refuel(${percent}%) -> Tank at ${this.fuelOrBatteryLevel}% (${this.fuelTankLiters}L capacity)` };
+      }
+
+      getEnergyLabel() { return 'Fuel Tank'; }
+    }
+
+    class CargoTruck extends Vehicle {
+      constructor(props) {
+        super(props);
+        this.packageName = 'vehicles.combustion';
+        this.className = 'CargoTruck';
+        this.payloadTons = Number(props.payloadTons ?? 18);
+        this.axles = Number(props.axles ?? 4);
+        this.currentLoadTons = Number(props.currentLoadTons ?? 6);
+      }
+
+      calculateRange() {
+        const loadPenalty = 1 - (this.currentLoadTons / (this.payloadTons * 2.5));
+        return Math.round((this.fuelOrBatteryLevel / 100) * 850 * Math.max(0.55, loadPenalty));
+      }
+
+      refuel(percent = 25) {
+        this.fuelOrBatteryLevel = Math.min(100, this.fuelOrBatteryLevel + percent);
+        return { ok: true, msg: `${this.id}.refuel(${percent}%) -> Diesel tank at ${this.fuelOrBatteryLevel}%` };
+      }
+
+      loadCargo(tons = 2) {
+        if (this.currentLoadTons + tons > this.payloadTons) {
+          return { ok: false, msg: `${this.id}.loadCargo(${tons}t) REJECTED -> Exceeds max payload (${this.payloadTons}t)!` };
+        }
+        this.currentLoadTons = +(this.currentLoadTons + tons).toFixed(1);
+        return { ok: true, msg: `${this.id}.loadCargo(${tons}t) -> Current load: ${this.currentLoadTons}/${this.payloadTons} tons` };
+      }
+
+      getEnergyLabel() { return 'Diesel Tank'; }
+    }
+
+    // package vehicles.hybrid
+    class HybridSUV extends Vehicle {
+      constructor(props) {
+        super(props);
+        this.packageName = 'vehicles.hybrid';
+        this.className = 'HybridSUV';
+        this.electricRangeKm = Number(props.electricRangeKm ?? 65);
+        this.fuelTankLiters = Number(props.fuelTankLiters ?? 48);
+        this.driveMode = props.driveMode ?? 'ECO-HYBRID';
+      }
+
+      calculateRange() {
+        const fuelKm = this.fuelTankLiters * (this.fuelOrBatteryLevel / 100) * 14.5;
+        const evKm = this.electricRangeKm * (this.fuelOrBatteryLevel / 100);
+        return Math.round(fuelKm + evKm);
+      }
+
+      switchDriveMode() {
+        const modes = ['EV-ONLY', 'ECO-HYBRID', 'SPORT-AWD'];
+        const nextIdx = (modes.indexOf(this.driveMode) + 1) % modes.length;
+        this.driveMode = modes[nextIdx];
+        return { ok: true, msg: `${this.id}.switchDriveMode() -> Mode switched to ${this.driveMode}` };
+      }
+
+      charge(percent = 20) {
+        this.fuelOrBatteryLevel = Math.min(100, this.fuelOrBatteryLevel + percent);
+        return { ok: true, msg: `${this.id}.charge(${percent}%) -> Hybrid pack/tank at ${this.fuelOrBatteryLevel}%` };
+      }
+
+      getEnergyLabel() { return 'Hybrid Level'; }
+    }
+
+    /* ----------------------------------------------------------------
+       2. INITIAL FLEET DATA (8 Realistic Vehicles across all Subclasses)
+    ---------------------------------------------------------------- */
+    let fleet = [
+      new ElectricCar({ id: 'EV-101', brand: 'Tesla', model: 'Model 3 Long Range', year: 2025, status: 'Active', mileage: 14230, fuelOrBatteryLevel: 82, batteryCapacityKwh: 82, chargeRate: 250, regenerativeBraking: true }),
+      new ElectricCar({ id: 'EV-104', brand: 'Hyundai', model: 'Ioniq 6 Limited', year: 2026, status: 'Charging', mileage: 4820, fuelOrBatteryLevel: 72, batteryCapacityKwh: 77.4, chargeRate: 235, regenerativeBraking: true }),
+      new ElectricScooter({ id: 'SC-201', brand: 'Ather', model: '450X Pro Gen 3', year: 2025, status: 'Active', mileage: 2150, fuelOrBatteryLevel: 91, maxSpeed: 90, foldable: false }),
+      new ElectricScooter({ id: 'SC-208', brand: 'Segway', model: 'Ninebot MAX G2', year: 2024, status: 'Idle', mileage: 640, fuelOrBatteryLevel: 64, maxSpeed: 35, foldable: true }),
+      new Sedan({ id: 'CB-302', brand: 'Honda', model: 'Accord Touring', year: 2023, status: 'Active', mileage: 38400, fuelOrBatteryLevel: 58, fuelTankLiters: 56, mpg: 37 }),
+      new CargoTruck({ id: 'TR-405', brand: 'Volvo', model: 'FH16 Aero Heavy', year: 2024, status: 'Maintenance Due', mileage: 112500, fuelOrBatteryLevel: 44, payloadTons: 25, axles: 6, currentLoadTons: 14.5 }),
+      new CargoTruck({ id: 'TR-409', brand: 'Tata', model: 'Prima 5530.S', year: 2025, status: 'Idle', mileage: 41200, fuelOrBatteryLevel: 86, payloadTons: 22, axles: 4, currentLoadTons: 8.0 }),
+      new HybridSUV({ id: 'HY-501', brand: 'Toyota', model: 'RAV4 Prime XSE', year: 2026, status: 'Active', mileage: 9340, fuelOrBatteryLevel: 79, electricRangeKm: 68, fuelTankLiters: 55, driveMode: 'ECO-HYBRID' }),
+    ];
+
+    let consoleCount = 0;
+    let activeVehicleId = null;
+    let fleetViewMode = 'grid';
+    let selectedSubclass = 'ElectricCar';
+
+    /* ----------------------------------------------------------------
+       3. PACKAGE SOURCE CODE DEFINITIONS (For Architecture Explorer)
+    ---------------------------------------------------------------- */
+    const packageFiles = {
+      'vehicles.core/Vehicle.java': `package vehicles.core;
+
+/**
+ * Abstract base class representing any vehicle in the Smart Fleet.
+ * Encapsulates common state and enforces polymorphic method overrides.
+ */
+public abstract class Vehicle {
+    private final String id;
+    private String brand, model, status;
+    private int year;
+    private double mileage, fuelOrBatteryLevel;
+
+    public Vehicle(String id, String brand, String model, int year,
+                   double mileage, double fuelOrBatteryLevel) {
+        this.id = id;
+        this.brand = brand;
+        this.model = model;
+        this.year = year;
+        this.mileage = mileage;
+        this.fuelOrBatteryLevel = fuelOrBatteryLevel;
+        this.status = "Idle";
+    }
+
+    public void start() { this.status = "Active"; }
+    public void stop()  { this.status = "Idle"; }
+
+    // Abstract method: each subclass implements its own range logic
+    public abstract double calculateRange();
+
+    public String getTelemetry() {
+        return String.format("[%s] %s (%s) | %s | Energy: %.0f%% | Range: %.0f km",
+            getClass().getName(), id, model, status,
+            fuelOrBatteryLevel, calculateRange());
+    }
+}`,
+      'vehicles.electric/ElectricCar.java': `package vehicles.electric;
+
+import vehicles.core.Vehicle;
+
+/**
+ * ElectricCar inherits core attributes from Vehicle and adds
+ * battery capacity, DC fast-charge rate, and regenerative braking.
+ */
+public class ElectricCar extends Vehicle {
+    private double batteryCapacityKwh;
+    private double chargeRateKw;
+    private boolean regenerativeBraking;
+
+    public ElectricCar(String id, String brand, String model, int year,
+                       double mileage, double batteryPct,
+                       double batteryCapacityKwh, double chargeRateKw,
+                       boolean regenerativeBraking) {
+        super(id, brand, model, year, mileage, batteryPct);
+        this.batteryCapacityKwh = batteryCapacityKwh;
+        this.chargeRateKw = chargeRateKw;
+        this.regenerativeBraking = regenerativeBraking;
+    }
+
+    @Override
+    public double calculateRange() {
+        double base = batteryCapacityKwh * (getEnergy() / 100.0) * 6.2;
+        return regenerativeBraking ? base * 1.08 : base;
+    }
+
+    public void charge(double percent) {
+        setEnergy(Math.min(100.0, getEnergy() + percent));
+        setStatus(getEnergy() < 100 ? "Charging" : "Idle");
+    }
+}`,
+      'vehicles.electric/ElectricScooter.java': `package vehicles.electric;
+
+import vehicles.core.Vehicle;
+
+public class ElectricScooter extends Vehicle {
+    private int maxSpeed;
+    private boolean foldable;
+
+    public ElectricScooter(String id, String brand, String model, int year,
+                           double mileage, double batteryPct,
+                           int maxSpeed, boolean foldable) {
+        super(id, brand, model, year, mileage, batteryPct);
+        this.maxSpeed = maxSpeed;
+        this.foldable = foldable;
+    }
+
+    @Override
+    public double calculateRange() {
+        return (getEnergy() / 100.0) * 48.0;
+    }
+
+    public boolean toggleFold() {
+        return this.foldable;
+    }
+}`,
+      'vehicles.combustion/Sedan.java': `package vehicles.combustion;
+
+import vehicles.core.Vehicle;
+
+public class Sedan extends Vehicle {
+    private double fuelTankLiters;
+    private double mpg;
+
+    public Sedan(String id, String brand, String model, int year,
+                 double mileage, double fuelPct,
+                 double fuelTankLiters, double mpg) {
+        super(id, brand, model, year, mileage, fuelPct);
+        this.fuelTankLiters = fuelTankLiters;
+        this.mpg = mpg;
+    }
+
+    @Override
+    public double calculateRange() {
+        double kmPerLiter = (mpg * 1.609) / 3.785;
+        return fuelTankLiters * (getEnergy() / 100.0) * kmPerLiter;
+    }
+
+    public void refuel(double percent) {
+        setEnergy(Math.min(100.0, getEnergy() + percent));
+    }
+}`,
+      'vehicles.combustion/CargoTruck.java': `package vehicles.combustion;
+
+import vehicles.core.Vehicle;
+
+public class CargoTruck extends Vehicle {
+    private double payloadTons;
+    private int axles;
+    private double currentLoadTons;
+
+    public CargoTruck(String id, String brand, String model, int year,
+                      double mileage, double fuelPct,
+                      double payloadTons, int axles, double currentLoadTons) {
+        super(id, brand, model, year, mileage, fuelPct);
+        this.payloadTons = payloadTons;
+        this.axles = axles;
+        this.currentLoadTons = currentLoadTons;
+    }
+
+    @Override
+    public double calculateRange() {
+        double loadPenalty = 1.0 - (currentLoadTons / (payloadTons * 2.5));
+        return (getEnergy() / 100.0) * 850.0 * Math.max(0.55, loadPenalty);
+    }
+
+    public void loadCargo(double tons) throws IllegalStateException {
+        if (currentLoadTons + tons > payloadTons) {
+            throw new IllegalStateException("Exceeds max payload!");
+        }
+        currentLoadTons += tons;
+    }
+}`,
+      'vehicles.hybrid/HybridSUV.java': `package vehicles.hybrid;
+
+import vehicles.core.Vehicle;
+
+public class HybridSUV extends Vehicle {
+    private double electricRangeKm;
+    private double fuelTankLiters;
+    private String driveMode = "ECO-HYBRID";
+
+    public HybridSUV(String id, String brand, String model, int year,
+                     double mileage, double levelPct,
+                     double electricRangeKm, double fuelTankLiters) {
+        super(id, brand, model, year, mileage, levelPct);
+        this.electricRangeKm = electricRangeKm;
+        this.fuelTankLiters = fuelTankLiters;
+    }
+
+    @Override
+    public double calculateRange() {
+        double fuelKm = fuelTankLiters * (getEnergy() / 100.0) * 14.5;
+        double evKm = electricRangeKm * (getEnergy() / 100.0);
+        return fuelKm + evKm;
+    }
+
+    public void switchDriveMode(String newMode) {
+        this.driveMode = newMode;
+    }
+}`,
+      'fleet.services/FleetManager.java': `package fleet.services;
+
+import vehicles.core.Vehicle;
+import vehicles.electric.ElectricCar;
+import vehicles.combustion.CargoTruck;
+import java.util.*;
+
+public class FleetManager {
+    private final List<Vehicle> fleet = new ArrayList<>();
+
+    public void registerVehicle(Vehicle v) {
+        fleet.add(v);
+    }
+
+    // Polymorphic iteration over base class Vehicle
+    public void broadcastTelemetry() {
+        for (Vehicle v : fleet) {
+            System.out.println(v.getTelemetry());
+        }
+    }
+}`,
+      'fleet.utils/TelemetryFormatter.java': `package fleet.utils;
+
+public class TelemetryFormatter {
+    public static String badge(String status) {
+        return switch (status) {
+            case "Active" -> "🟢 ON-ROAD";
+            case "Charging" -> "🔵 CHARGING";
+            case "Maintenance Due" -> "🔴 SERVICE REQUIRED";
+            default -> "⚪ IDLE";
+        };
+    }
+}`
+    };
+
+    /* ----------------------------------------------------------------
+       4. UI HELPERS: Styling, Badges, Toast, Console
+    ---------------------------------------------------------------- */
+    function getPackageStyle(pkg) {
+      if (pkg === 'vehicles.electric') return { badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20', bar: 'bg-emerald-500', dot: 'bg-emerald-500', icon: 'zap' };
+      if (pkg === 'vehicles.combustion') return { badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20', bar: 'bg-amber-500', dot: 'bg-amber-500', icon: 'flame' };
+      if (pkg === 'vehicles.hybrid') return { badge: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20', bar: 'bg-cyan-500', dot: 'bg-cyan-500', icon: 'shuffle' };
+      return { badge: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20', bar: 'bg-indigo-500', dot: 'bg-indigo-500', icon: 'box' };
+    }
+
+    function getStatusStyle(status) {
+      if (status === 'Active') return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+      if (status === 'Charging') return 'bg-blue-500/10 text-blue-600 dark:text-blue-400';
+      if (status === 'Maintenance Due') return 'bg-rose-500/10 text-rose-600 dark:text-rose-400';
+      return 'bg-slate-500/10 text-slate-600 dark:text-slate-400';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const color = type === 'success' ? 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200'
+                  : type === 'error' ? 'border-rose-500/40 bg-rose-950/90 text-rose-200'
+                  : 'border-indigo-500/40 bg-slate-900/95 text-slate-100';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${color} shadow-lg backdrop-blur-md text-xs font-medium animate-fade-in flex items-center gap-2`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}"></span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function logToConsole(vehicle, message, ok = true) {
+      const logs = document.getElementById('console-logs');
+      const time = new Date().toLocaleTimeString([], { hour12: false });
+      const pkg = vehicle ? `${vehicle.packageName}.${vehicle.className}` : 'fleet.services.FleetManager';
+      const line = document.createElement('div');
+      line.className = `console-line ${ok ? 'text-emerald-400' : 'text-rose-400'}`;
+      line.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-indigo-400">[${pkg}]</span> ${message}`;
+      logs.appendChild(line);
+      logs.scrollTop = logs.scrollHeight;
+      consoleCount++;
+      document.getElementById('console-badge').textContent = consoleCount;
+    }
+
+    function clearConsole() {
+      document.getElementById('console-logs').innerHTML = '<div class="text-slate-500">// Console cleared.</div>';
+      consoleCount = 0;
+      document.getElementById('console-badge').textContent = '0';
+    }
+
+    function toggleConsolePanel() {
+      const panel = document.getElementById('console-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    /* ----------------------------------------------------------------
+       5. NAVIGATION & THEME
+    ---------------------------------------------------------------- */
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'fleet', 'add-vehicle', 'architecture', 'maintenance'];
+      tabs.forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm shadow-indigo-500/25 transition-all'
+          : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
+      });
+      const titles = {
+        dashboard: ['Fleet Dashboard', 'Overview of inherited vehicle instances & live telemetry'],
+        fleet: ['Fleet Manager', 'Search, filter, and invoke methods on vehicle subclasses'],
+        'add-vehicle': ['Add New Vehicle', 'Instantiate a subclass extending vehicles.core.Vehicle'],
+        architecture: ['OOP Architecture & Packages', 'Interactive UML inheritance tree and Java package explorer'],
+        maintenance: ['Maintenance & Telemetry', 'Service queue and polymorphic getTelemetry() stream']
+      };
+      document.getElementById('page-title').textContent = titles[tab][0];
+      document.getElementById('page-subtitle').textContent = titles[tab][1];
+
+      // Refresh view data
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'fleet') renderFleet();
+      if (tab === 'maintenance') renderMaintenanceView();
+      if (tab === 'add-vehicle') renderSubclassSelector();
+
+      // Close mobile sidebar
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function filterByPackageFromNav(pkg) {
+      document.getElementById('filter-package').value = pkg;
+      switchTab('fleet');
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    }
+
+    /* ----------------------------------------------------------------
+       6. DASHBOARD RENDERING
+    ---------------------------------------------------------------- */
+    function renderDashboard() {
+      const total = fleet.length;
+      const active = fleet.filter(v => v.status === 'Active').length;
+      const maint = fleet.filter(v => v.status === 'Maintenance Due').length;
+      const avgEnergy = total ? Math.round(fleet.reduce((acc, v) => acc + v.fuelOrBatteryLevel, 0) / total) : 0;
+      // Estimate CO2 saved by EV & Hybrid vehicles based on mileage
+      const co2Saved = Math.round(fleet.reduce((acc, v) => {
+        if (v.packageName === 'vehicles.electric') return acc + v.mileage * 0.14;
+        if (v.packageName === 'vehicles.hybrid') return acc + v.mileage * 0.06;
+        return acc;
+      }, 0));
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('sidebar-fleet-count').textContent = total;
+      document.getElementById('kpi-active').textContent = active;
+      document.getElementById('kpi-maintenance').textContent = maint;
+      document.getElementById('kpi-energy').textContent = `${avgEnergy}%`;
+      document.getElementById('kpi-energy-bar').style.width = `${avgEnergy}%`;
+      document.getElementById('kpi-emissions').textContent = `${co2Saved.toLocaleString()} kg`;
+
+      // Package breakdown bars
+      const pkgs = ['vehicles.electric', 'vehicles.combustion', 'vehicles.hybrid'];
+      const breakdownEl = document.getElementById('package-breakdown-bars');
+      breakdownEl.innerHTML = pkgs.map(pkg => {
+        const count = fleet.filter(v => v.packageName === pkg).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const st = getPackageStyle(pkg);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-mono font-medium flex items-center gap-2"><span class="w-2 h-2 rounded-full ${st.dot}"></span>${pkg}</span>
+              <span class="font-mono text-slate-500">${count} instances (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${st.bar} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Snapshot table
+      const snapBody = document.getElementById('dashboard-snapshot-body');
+      snapBody.innerHTML = fleet.slice(0, 5).map(v => {
+        const st = getPackageStyle(v.packageName);
+        return `
+          <tr onclick="openVehicleModal('${v.id}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition">
+            <td class="px-6 py-3.5">
+              <div class="font-mono text-xs font-bold text-indigo-500">${v.id}</div>
+              <div class="text-xs font-medium">${v.brand} ${v.model}</div>
+            </td>
+            <td class="px-6 py-3.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono border ${st.badge}">${v.className}</span>
+            </td>
+            <td class="px-6 py-3.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${getStatusStyle(v.status)}">${v.status}</span>
+            </td>
+            <td class="px-6 py-3.5 font-mono text-xs">${v.fuelOrBatteryLevel}%</td>
+            <td class="px-6 py-3.5 font-mono text-xs text-slate-500">${v.calculateRange()} km</td>
+          </tr>`;
+      }).join('');
+    }
+
+    /* ----------------------------------------------------------------
+       7. FLEET MANAGER RENDERING (Grid & Table)
+    ---------------------------------------------------------------- */
+    function setFleetViewMode(mode) {
+      fleetViewMode = mode;
+      document.getElementById('fleet-grid').classList.toggle('hidden', mode !== 'grid');
+      document.getElementById('fleet-table-wrap').classList.toggle('hidden', mode !== 'table');
+      document.getElementById('btn-view-grid').className = mode === 'grid' ? 'p-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-indigo-500' : 'p-1.5 rounded-lg text-slate-500';
+      document.getElementById('btn-view-table').className = mode === 'table' ? 'p-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm text-indigo-500' : 'p-1.5 rounded-lg text-slate-500';
+    }
+
+    function renderFleet() {
+      const q = document.getElementById('fleet-search').value.toLowerCase();
+      const pkgFilter = document.getElementById('filter-package').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      const filtered = fleet.filter(v => {
+        const matchQ = `${v.id} ${v.brand} ${v.model} ${v.className} ${v.packageName}`.toLowerCase().includes(q);
+        const matchPkg = pkgFilter === 'all' || v.packageName === pkgFilter;
+        const matchSt = statusFilter === 'all' || v.status === statusFilter;
+        return matchQ && matchPkg && matchSt;
+      });
+
+      // Grid
+      const grid = document.getElementById('fleet-grid');
+      grid.innerHTML = filtered.map(v => {
+        const st = getPackageStyle(v.packageName);
+        return `
+          <div onclick="openVehicleModal('${v.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 shadow-sm hover:shadow-md transition-all">
+            <div class="flex items-start justify-between mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-indigo-500">${v.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${getStatusStyle(v.status)}">${v.status}</span>
+                </div>
+                <h4 class="font-bold text-sm mt-1 group-hover:text-indigo-500 transition">${v.brand} ${v.model}</h4>
+              </div>
+              <div class="w-9 h-9 rounded-xl ${st.badge} border flex items-center justify-center">
+                <i data-lucide="${st.icon}" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-4">
+              ${v.packageName}.<span class="font-semibold text-slate-700 dark:text-slate-200">${v.className}</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">${v.getEnergyLabel()}</span>
+                <span class="font-mono font-semibold">${v.fuelOrBatteryLevel}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${st.bar} rounded-full transition-all" style="width:${v.fuelOrBatteryLevel}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-1">
+                <span>Range: ${v.calculateRange()} km</span>
+                <span>${v.mileage.toLocaleString()} km</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Table
+      const tbody = document.getElementById('fleet-table-body');
+      tbody.innerHTML = filtered.map(v => {
+        const st = getPackageStyle(v.packageName);
+        return `
+          <tr onclick="openVehicleModal('${v.id}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition">
+            <td class="px-5 py-3.5 font-mono text-xs font-bold text-indigo-500">${v.id}</td>
+            <td class="px-5 py-3.5 font-medium text-xs">${v.brand} ${v.model} <span class="text-slate-400">(${v.year})</span></td>
+            <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-mono border ${st.badge}">${v.className}</span></td>
+            <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${getStatusStyle(v.status)}">${v.status}</span></td>
+            <td class="px-5 py-3.5 font-mono text-xs">${v.fuelOrBatteryLevel}%</td>
+            <td class="px-5 py-3.5 font-mono text-xs text-slate-500">${v.mileage.toLocaleString()} km</td>
+            <td class="px-5 py-3.5 text-right">
+              <button class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-500 text-xs font-semibold hover:bg-indigo-500 hover:text-white transition">Inspect</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    /* ----------------------------------------------------------------
+       8. VEHICLE DETAIL MODAL & METHOD INVOCATION
+    ---------------------------------------------------------------- */
+    function openVehicleModal(id) {
+      activeVehicleId = id;
+      const v = fleet.find(item => item.id === id);
+      if (!v) return;
+      const st = getPackageStyle(v.packageName);
+
+      document.getElementById('modal-header').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl ${st.badge} border flex items-center justify-center">
+            <i data-lucide="${st.icon}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-base">${v.brand} ${v.model}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${getStatusStyle(v.status)}">${v.status}</span>
+            </div>
+            <p class="text-xs font-mono text-slate-500">${v.packageName}.${v.className} <span class="opacity-60">extends Vehicle</span></p>
+          </div>
+        </div>
+        <button onclick="closeVehicleModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      `;
+
+      // Subclass specific attributes
+      let subclassAttrs = '';
+      if (v instanceof ElectricCar) {
+        subclassAttrs = `
+          <div><span class="text-slate-400">batteryCapacityKwh:</span> <span class="font-mono font-semibold">${v.batteryCapacityKwh} kWh</span></div>
+          <div><span class="text-slate-400">chargeRate:</span> <span class="font-mono font-semibold">${v.chargeRate} kW</span></div>
+          <div><span class="text-slate-400">regenerativeBraking:</span> <span class="font-mono font-semibold">${v.regenerativeBraking}</span></div>`;
+      } else if (v instanceof ElectricScooter) {
+        subclassAttrs = `
+          <div><span class="text-slate-400">maxSpeed:</span> <span class="font-mono font-semibold">${v.maxSpeed} km/h</span></div>
+          <div><span class="text-slate-400">foldable:</span> <span class="font-mono font-semibold">${v.foldable}</span></div>`;
+      } else if (v instanceof Sedan) {
+        subclassAttrs = `
+          <div><span class="text-slate-400">fuelTankLiters:</span> <span class="font-mono font-semibold">${v.fuelTankLiters} L</span></div>
+          <div><span class="text-slate-400">mpg:</span> <span class="font-mono font-semibold">${v.mpg} MPG</span></div>`;
+      } else if (v instanceof CargoTruck) {
+        subclassAttrs = `
+          <div><span class="text-slate-400">payloadTons:</span> <span class="font-mono font-semibold">${v.payloadTons} tons</span></div>
+          <div><span class="text-slate-400">currentLoadTons:</span> <span class="font-mono font-semibold">${v.currentLoadTons} tons</span></div>
+          <div><span class="text-slate-400">axles:</span> <span class="font-mono font-semibold">${v.axles}</span></div>`;
+      } else if (v instanceof HybridSUV) {
+        subclassAttrs = `
+          <div><span class="text-slate-400">electricRangeKm:</span> <span class="font-mono font-semibold">${v.electricRangeKm} km</span></div>
+          <div><span class="text-slate-400">fuelTankLiters:</span> <span class="font-mono font-semibold">${v.fuelTankLiters} L</span></div>
+          <div><span class="text-slate-400">driveMode:</span> <span class="font-mono font-semibold text-cyan-500">${v.driveMode}</span></div>`;
+      }
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-2">
+            <div class="text-[11px] font-mono font-bold text-indigo-500 uppercase tracking-wider mb-1">Inherited (Vehicle)</div>
+            <div class="text-xs space-y-1.5">
+              <div><span class="text-slate-400">id:</span> <span class="font-mono font-semibold">${v.id}</span></div>
+              <div><span class="text-slate-400">year:</span> <span class="font-mono font-semibold">${v.year}</span></div>
+              <div><span class="text-slate-400">mileage:</span> <span class="font-mono font-semibold">${v.mileage.toLocaleString()} km</span></div>
+              <div><span class="text-slate-400">fuelOrBatteryLevel:</span> <span class="font-mono font-semibold">${v.fuelOrBatteryLevel}%</span></div>
+              <div><span class="text-slate-400">calculateRange():</span> <span class="font-mono font-semibold text-emerald-500">${v.calculateRange()} km</span></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-2">
+            <div class="text-[11px] font-mono font-bold text-emerald-500 uppercase tracking-wider mb-1">Subclass (${v.className})</div>
+            <div class="text-xs space-y-1.5">${subclassAttrs}</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] border border-slate-800">
+          <div class="text-slate-500 mb-1">// getTelemetry()</div>
+          ${v.getTelemetry()}
+        </div>
+      `;
+
+      // Action buttons tailored to subclass
+      let specificBtn = '';
+      if (v instanceof ElectricCar) {
+        specificBtn = `<button onclick="invokeMethod('${v.id}', 'charge')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">charge(20%)</button>`;
+      } else if (v instanceof ElectricScooter) {
+        specificBtn = `<button onclick="invokeMethod('${v.id}', 'charge')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">charge(25%)</button>
+                       <button onclick="invokeMethod('${v.id}', 'toggleFold')" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">toggleFold()</button>`;
+      } else if (v instanceof Sedan) {
+        specificBtn = `<button onclick="invokeMethod('${v.id}', 'refuel')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">refuel(25%)</button>`;
+      } else if (v instanceof CargoTruck) {
+        specificBtn = `<button onclick="invokeMethod('${v.id}', 'refuel')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">refuel(25%)</button>
+                       <button onclick="invokeMethod('${v.id}', 'loadCargo')" class="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition">loadCargo(2t)</button>`;
+      } else if (v instanceof HybridSUV) {
+        specificBtn = `<button onclick="invokeMethod('${v.id}', 'switchDriveMode')" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">switchDriveMode()</button>
+                       <button onclick="invokeMethod('${v.id}', 'charge')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">charge(20%)</button>`;
+      }
+
+      document.getElementById('modal-actions').innerHTML = `
+        ${v.status === 'Active'
+          ? `<button onclick="invokeMethod('${v.id}', 'stop')" class="px-3 py-2 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-semibold transition">stop()</button>`
+          : `<button onclick="invokeMethod('${v.id}', 'start')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">start()</button>`}
+        ${specificBtn}
+        <button onclick="invokeMethod('${v.id}', 'runDiagnostics')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">runDiagnostics()</button>
+        ${v.status === 'Maintenance Due'
+          ? `<button onclick="invokeMethod('${v.id}', 'completeMaintenance')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition ml-auto">completeMaintenance()</button>`
+          : `<button onclick="invokeMethod('${v.id}', 'scheduleMaintenance')" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-semibold transition ml-auto">scheduleMaintenance()</button>`}
+      `;
+
+      const modal = document.getElementById('vehicle-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeVehicleModal() {
+      const modal = document.getElementById('vehicle-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeVehicleId = null;
+    }
+
+    function invokeMethod(id, method) {
+      const v = fleet.find(item => item.id === id);
+      if (!v || typeof v[method] !== 'function') return;
+      const result = v[method]();
+      logToConsole(v, result.msg, result.ok);
+      showToast(result.msg, result.ok ? 'success' : 'error');
+      // Make console visible on action if hidden? Keep non-intrusive, badge updates.
+      renderDashboard();
+      renderFleet();
+      renderMaintenanceView();
+      if (activeVehicleId === id) openVehicleModal(id);
+    }
+
+    /* ----------------------------------------------------------------
+       9. ADD NEW VEHICLE FORM
+    ---------------------------------------------------------------- */
+    const subclassConfigs = [
+      { name: 'ElectricCar', pkg: 'vehicles.electric', icon: 'zap', fields: [
+        { name: 'batteryCapacityKwh', label: 'Battery Capacity (kWh)', type: 'number', value: '80' },
+        { name: 'chargeRate', label: 'Max Charge Rate (kW)', type: 'number', value: '200' },
+      ]},
+      { name: 'ElectricScooter', pkg: 'vehicles.electric', icon: 'bike', fields: [
+        { name: 'maxSpeed', label: 'Max Speed (km/h)', type: 'number', value: '45' },
+        { name: 'foldable', label: 'Foldable Frame', type: 'select', options: ['true', 'false'] },
+      ]},
+      { name: 'Sedan', pkg: 'vehicles.combustion', icon: 'car', fields: [
+        { name: 'fuelTankLiters', label: 'Fuel Tank (Liters)', type: 'number', value: '55' },
+        { name: 'mpg', label: 'Efficiency (MPG)', type: 'number', value: '35' },
+      ]},
+      { name: 'CargoTruck', pkg: 'vehicles.combustion', icon: 'truck', fields: [
+        { name: 'payloadTons', label: 'Max Payload (Tons)', type: 'number', value: '20' },
+        { name: 'axles', label: 'Axles Count', type: 'number', value: '4' },
+        { name: 'currentLoadTons', label: 'Current Load (Tons)', type: 'number', value: '5' },
+      ]},
+      { name: 'HybridSUV', pkg: 'vehicles.hybrid', icon: 'shuffle', fields: [
+        { name: 'electricRangeKm', label: 'Electric Range (km)', type: 'number', value: '65' },
+        { name: 'fuelTankLiters', label: 'Fuel Tank (Liters)', type: 'number', value: '50' },
+      ]},
+    ];
+
+    function renderSubclassSelector() {
+      const container = document.getElementById('subclass-selector');
+      container.innerHTML = subclassConfigs.map(sc => {
+        const active = sc.name === selectedSubclass;
+        return `
+          <button type="button" onclick="selectSubclass('${sc.name}')" class="p-3 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'}">
+            <i data-lucide="${sc.icon}" class="w-4 h-4 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-bold truncate">${sc.name}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate">${sc.pkg}</div>
+            </div>
+          </button>`;
+      }).join('');
+      renderDynamicFields();
+      lucide.createIcons();
+    }
+
+    function selectSubclass(name) {
+      selectedSubclass = name;
+      renderSubclassSelector();
+    }
+
+    function renderDynamicFields() {
+      const cfg = subclassConfigs.find(s => s.name === selectedSubclass);
+      const wrap = document.getElementById('dynamic-subclass-fields');
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">Subclass Attributes (${cfg.pkg}.${cfg.name})</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${cfg.fields.map(f => f.type === 'select' ? `
+            <div>
+              <label class="block text-xs font-medium mb-1">${f.label}</label>
+              <select name="${f.name}" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500 font-mono">
+                ${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+              </select>
+            </div>` : `
+            <div>
+              <label class="block text-xs font-medium mb-1">${f.label}</label>
+              <input name="${f.name}" type="${f.type}" value="${f.value}" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500 font-mono" />
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function handleCreateVehicle(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      if (fleet.some(v => v.id.toLowerCase() === data.id.toLowerCase())) {
+        showToast(`Vehicle ID "${data.id}" already exists!`, 'error');
+        return;
+      }
+      data.foldable = data.foldable === 'true';
+      let newObj;
+      if (selectedSubclass === 'ElectricCar') newObj = new ElectricCar(data);
+      else if (selectedSubclass === 'ElectricScooter') newObj = new ElectricScooter(data);
+      else if (selectedSubclass === 'Sedan') newObj = new Sedan(data);
+      else if (selectedSubclass === 'CargoTruck') newObj = new CargoTruck(data);
+      else if (selectedSubclass === 'HybridSUV') newObj = new HybridSUV(data);
+
+      fleet.unshift(newObj);
+      logToConsole(newObj, `new ${newObj.className}("${newObj.id}") instantiated -> Added to Fleet.`, true);
+      showToast(`Instantiated ${newObj.packageName}.${newObj.className}: ${newObj.id}`, 'success');
+      e.target.reset();
+      switchTab('fleet');
+    }
+
+    /* ----------------------------------------------------------------
+       10. ARCHITECTURE & PACKAGE EXPLORER
+    ---------------------------------------------------------------- */
+    function renderPackageTree() {
+      const tree = document.getElementById('package-tree');
+      tree.innerHTML = Object.keys(packageFiles).map(path => `
+        <button onclick="selectCodeFile('${path}')" class="pkg-file-btn w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition" data-path="${path}">
+          <i data-lucide="file-code-2" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+          <span class="truncate">${path}</span>
+        </button>`).join('');
+      selectCodeFile('vehicles.core/Vehicle.java');
+    }
+
+    function selectCodeFile(path) {
+      document.getElementById('code-viewer-filename').textContent = path;
+      document.getElementById('code-viewer-content').textContent = packageFiles[path] || '';
+      document.querySelectorAll('.pkg-file-btn').forEach(btn => {
+        const active = btn.dataset.path === path;
+        btn.classList.toggle('bg-indigo-500/10', active);
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('dark:text-indigo-400', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+    }
+
+    function copyActiveCode() {
+      const text = document.getElementById('code-viewer-content').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Code copied to clipboard!', 'success');
+    }
+
+    /* ----------------------------------------------------------------
+       11. MAINTENANCE & TELEMETRY VIEW
+    ---------------------------------------------------------------- */
+    function renderMaintenanceView() {
+      const due = fleet.filter(v => v.status === 'Maintenance Due');
+      document.getElementById('maint-queue-badge').textContent = `${due.length} Due`;
+      const list = document.getElementById('maintenance-list');
+      list.innerHTML = due.length ? due.map(v => `
+        <div class="p-4 rounded-xl border border-rose-500/20 bg-rose-500/5 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-xs font-bold text-rose-500">${v.id} · ${v.className}</div>
+            <div class="text-sm font-semibold">${v.brand} ${v.model}</div>
+            <div class="text-[11px] text-slate-500 font-mono">Mileage: ${v.mileage.toLocaleString()} km</div>
+          </div>
+          <button onclick="invokeMethod('${v.id}', 'completeMaintenance')" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition shrink-0">
+            Mark Resolved
+          </button>
+        </div>`).join('') : `<div class="text-center py-8 text-xs text-slate-500">All vehicles are healthy and cleared for service.</div>`;
+
+      document.getElementById('telemetry-stream').innerHTML = fleet.map(v => `
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-emerald-400">
+          ${v.getTelemetry()}
+        </div>`).join('');
+    }
+
+    /* ----------------------------------------------------------------
+       12. APP INITIALIZATION
+    ---------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPackageTree();
+      switchTab('dashboard');
+      logToConsole(null, `Initialized ${fleet.length} polymorphic Vehicle instances across 3 packages.`, true);
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
